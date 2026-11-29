@@ -783,6 +783,7 @@ function extractSynodalHeading(text) {
 }
 
 function normalizePsalmHeading(psalm, translationId) {
+  if (psalm?.number === 118) return;
   if (!psalm || !Array.isArray(psalm.verses) || psalm.verses.length === 0) {
     return;
   }
