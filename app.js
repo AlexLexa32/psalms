@@ -782,8 +782,32 @@ function extractSynodalHeading(text) {
   return "";
 }
 
+const PSALM_OPENING_REPAIRS = {
+  churchSlavonic: {
+    85: ["Моли́тва Дави́ду.", "Приклони́, Го́споди, у́хо Твое́, и услы́ши мя, я́ко нищ и убо́г есмь аз."],
+    94: ["Хвала́ пе́сни Дави́ду, не надпи́сан у евре́й.", "Прииди́те, возра́дуемся Го́сподеви, воскли́кнем Бо́гу Спаси́телю на́шему:"]
+  },
+  synodal: {
+    65: ["Начальнику хора. Песнь.", "Воскликните Богу, вся земля."],
+    85: ["Молитва Давида.", "Приклони, Господи, ухо Твое и услышь меня, ибо я беден и нищ."],
+    94: ["[Хвалебная песнь Давида.]", "Приидите, воспоем Господу, воскликнем [Богу], твердыне спасения нашего;"],
+    104: ["", "Славьте Господа; призывайте имя Его; возвещайте в народах дела Его;"],
+    113: ["[Аллилуия.]", "Когда вышел Израиль из Египта, дом Иакова — из народа иноплеменного,"],
+    136: ["[Давида.]", "При реках Вавилона, там сидели мы и плакали, когда вспоминали о Сионе;"]
+  }
+};
+
 function normalizePsalmHeading(psalm, translationId) {
-  if (psalm?.number === 118) return;
+  const openingRepair = PSALM_OPENING_REPAIRS[translationId]?.[psalm?.number];
+  if (openingRepair) {
+    psalm.heading = openingRepair[0];
+    prependPsalmVerse(psalm, 1, openingRepair[1]);
+    return;
+  }
+  if (psalm?.number === 118) {
+    if (translationId === "synodal") psalm.heading = "[Аллилуия.]";
+    return;
+  }
   if (psalm?.number === 125) {
     if (translationId === "churchSlavonic") {
       psalm.heading = "Песнь степе́ней.";
@@ -813,7 +837,7 @@ function normalizePsalmHeading(psalm, translationId) {
       continue;
     }
 
-    if (headingParts.length > 0 && looksLikePsalmHeadingContinuation(firstVerse.text)) {
+    if (headingParts.length > 0 && [50, 51, 53, 59].includes(psalm.number) && Number(firstVerse.number) <= 2 && looksLikePsalmHeadingContinuation(firstVerse.text)) {
       headingParts.push(firstVerse.text);
       psalm.verses.shift();
       continue;
