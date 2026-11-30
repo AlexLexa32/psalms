@@ -784,6 +784,16 @@ function extractSynodalHeading(text) {
 
 function normalizePsalmHeading(psalm, translationId) {
   if (psalm?.number === 118) return;
+  if (psalm?.number === 125) {
+    if (translationId === "churchSlavonic") {
+      psalm.heading = "Песнь степе́ней.";
+      prependPsalmVerse(psalm, 1, "Внегда́ возврати́ти Го́споду плен Сио́нь, бы́хом я́ко уте́шени.");
+    } else if (translationId === "synodal") {
+      psalm.heading = "Песнь восхождения.";
+      prependPsalmVerse(psalm, 1, "Когда возвращал Господь плен Сиона, мы были как бы видящие во сне:");
+    }
+    return;
+  }
   if (!psalm || !Array.isArray(psalm.verses) || psalm.verses.length === 0) {
     return;
   }
