@@ -1374,20 +1374,56 @@ function renderPsalmCard(psalm, translationId = state.translation) {
 }
 
 function renderParallelPsalmCard(churchPsalm, synodalPsalm) {
+  const group = (verses, ranges = []) => {
+    const result = [];
+    for (let i = 0; i < verses.length;) {
+      const count = ranges.find(([start]) => start === i)?.[1] || 1;
+      const part = verses.slice(i, i + count);
+      result.push({ number: part.length === 1 ? part[0].number : part[0].number + "–" + part.at(-1).number, text: part.map(v => v.text).join(" ") });
+      i += count;
+    }
+    return result;
+  };
+  // Align semantic passages where the editions divide verses differently.
+  const groups = {
+    12: [[[3, 2]], []], 13: [[[6, 2]], []],
+    28: [[], [[0, 2]]], 65: [[], [[0, 2]]],
+    92: [[[2, 3]], [[2, 2]]],
+    114: [[[2, 2]], [[2, 3]]],
+    127: [[[2, 2], [5, 2]], [[4, 2]]],
+    129: [[[0, 2], [2, 2], [4, 2]], [[0, 2], [2, 4], [6, 2]]],
+    139: [[[4, 2]], []]
+  }[churchPsalm.number] || [[], []];
+  const left = group(churchPsalm.verses, groups[0]);
+  const right = group(synodalPsalm.verses, groups[1]);
+  const cells = Array.from({ length: Math.max(left.length, right.length) }, (_, i) =>
+    renderParallelCell(left[i], "churchSlavonic") + renderParallelCell(right[i], "synodal")
+  ).join("");
   return `
     <article class="psalm-card parallel-psalm-card">
-      <div class="parallel-psalm-grid">
-        <section class="parallel-psalm-column">
-          <div class="parallel-translation-label">ЦСЯ</div>
-          ${renderPsalmInner(churchPsalm, "churchSlavonic")}
-        </section>
-        <section class="parallel-psalm-column">
-          <div class="parallel-translation-label">Синодальный</div>
-          ${renderPsalmInner(synodalPsalm, "synodal")}
-        </section>
-      </div>
+      <h4>${escapeHtml(churchPsalm.title)}</h4>
+      ${renderParallelTable(cells, churchPsalm.heading, synodalPsalm.heading)}
     </article>
   `;
+}
+
+function renderParallelCell(verse, translation, gospel = false) {
+  const font = document.getElementById("parallel-church-font")?.value === "liturgical" ? "churchSlavonicLiturgical" : "churchSlavonic";
+  return `<div class="parallel-cell ${translation === "churchSlavonic" ? getChurchSlavonicTextClasses(font) : ""}">
+    ${verse ? `<span class="verse-number">${escapeHtml(String(gospel ? verse.chapter + ":" + verse.number : verse.number))}</span>
+    <span class="verse-text">${escapeHtml(verse.text)}</span>` : ""}
+  </div>`;
+}
+
+function renderParallelTable(cells, leftHeading = "", rightHeading = "") {
+  return `<p class="parallel-scroll-hint">ЦСЯ слева, синодальный справа. Листайте вбок, чтобы увидеть другой перевод.</p>
+    <div class="parallel-scroll" tabindex="0" role="region" aria-label="Параллельный текст, горизонтальная прокрутка">
+      <div class="parallel-aligned-grid">
+        <div class="parallel-cell parallel-translation-label">ЦСЯ</div><div class="parallel-cell parallel-translation-label">Синодальный</div>
+        ${leftHeading || rightHeading ? `<div class="parallel-cell psalm-heading">${escapeHtml(leftHeading)}</div><div class="parallel-cell psalm-heading">${escapeHtml(rightHeading)}</div>` : ""}
+        ${cells}
+      </div>
+    </div>`;
 }
 
 function renderPrayerCard(prayerType, segmentIndex) {
@@ -1414,6 +1450,11 @@ function renderGospelAfterSecondSlava() {
     return "";
   }
 
+  const parallelGospel = document.getElementById("gospel-mode")?.value === "parallel";
+  const gospelCells = parallelGospel ? zachalo.verses.map(verse => {
+    const text = window.MATTHEW_CS?.[verse.chapter + ":" + verse.number];
+    return renderParallelCell({ ...verse, text: text || "Текст временно недоступен." }, "churchSlavonic", true) + renderParallelCell(verse, "synodal", true);
+  }).join("") : "";
   const verses = zachalo.verses
     .map(
       (verse) => `
@@ -1447,14 +1488,13 @@ function renderGospelAfterSecondSlava() {
         <span class="gospel-reference">${escapeHtml(zachalo.reference)}</span>
       </div>
       <p class="gospel-note">
-        На ${escapeHtml(zachalo.formattedDate)} читается ${escapeHtml(`${zachalo.number}-е зачало`)}. Этот блок всегда
-        приводится по синодальному переводу, независимо от выбранной версии Псалтири.
+        На ${escapeHtml(zachalo.formattedDate)} читается ${escapeHtml(`${zachalo.number}-е зачало`)}.
       </p>
       <div class="prayer-block">
         <h3>Перед Евангелием</h3>
         <div class="${preparationTextClass}">${renderPrayerLines(preparationLines)}</div>
       </div>
-      <div class="gospel-text">${verses}</div>
+      ${parallelGospel ? renderParallelTable(gospelCells) : `<div class="gospel-text">${verses}</div>`}
       ${afterGospelBlock}
     </article>
   `;
@@ -1571,18 +1611,18 @@ function renderWeekdayHymnsSection() {
 
 function renderCalendarHymns() {
   const date = getDateStringForTimezone(MOSCOW_TIMEZONE);
-  const hymns = window.CALENDAR_HYMNS?.[date] || [];
+  const hymns = (window.CALENDAR_HYMNS?.[date] || []).filter(hymn => !/^В (понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)/i.test(hymn.title));
   if (!hymns.length) return "";
   return `
     <article class="prayer-card">
-      <h3>Тропари праздника и святых дня</h3>
       ${hymns.map(hymn => `
         <div class="prayer-block">
           <h3>${escapeHtml(hymn.title)}</h3>
+          <div class="names-label">Тропарь</div>
           <div class="${getReadingTextClasses("prayer-text")}">${renderPrayerText(getWeekdayHymnText(hymn))}</div>
+          ${hymn.kontakion ? `<div class="names-label">Кондак</div><div class="${getReadingTextClasses("prayer-text")}">${renderPrayerText(getWeekdayHymnText(hymn.kontakion))}</div>` : ""}
         </div>
       `).join("")}
-      <p class="troparion-source"><a href="https://azbyka.ru/days/${date}#tropari" target="_blank" rel="noreferrer">Тропари дня на Азбуке</a></p>
     </article>
   `;
 }
@@ -1759,6 +1799,16 @@ function initialize() {
   }
 
   applyExternalNamesData();
+  for (const id of ["gospel-mode", "parallel-church-font"]) {
+    const control = document.getElementById(id);
+    if (!control) continue;
+    const saved = localStorage.getItem("psalter." + id);
+    if ([...control.options].some(option => option.value === saved)) control.value = saved;
+    control.addEventListener("change", () => {
+      localStorage.setItem("psalter." + id, control.value);
+      render();
+    });
+  }
   normalizeLoadedData();
   populateKathismaSelect();
 

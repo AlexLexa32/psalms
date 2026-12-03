@@ -21,13 +21,18 @@ async function worker() {
     const hymns = [];
     for (const [index, item] of items.entries()) {
       const title = clean(item.match(/class="block_title"[^>]*>([\s\S]*?)<\/h2>/)?.[1] || "");
+      if (/^В (понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)/i.test(title)) continue;
       const movingFeast = /Вход[а-я]* Господ[а-я]* в Иерусалим|Вознесению Господню|Пятидесятниц|Святой Троиц/i.test(title);
       if (!/апостол|пророк/i.test(title) && !movingFeast && !(fixedFeasts.has(date.slice(5)) && index === 0)) continue;
       const troparion = item.match(/>Тропарь<\/span>[\s\S]*?<\/h3>\s*<div>\s*<p>([\s\S]*?)<\/p>/);
       if (!troparion) continue;
       const churchSlavonic = clean(troparion[1]);
       const translated = item.match(/class="taks-explanation-info"[^>]*>([\s\S]*?)<\/div>/);
-      hymns.push({ title, churchSlavonic, synodal: translated ? clean(translated[1]) : churchSlavonic });
+      const kontakionBlock = item.match(/>Кондак<\/span>([\s\S]*?)(?=<h3|$)/)?.[1] || "";
+      const kontakion = kontakionBlock.match(/<\/h3>\s*<div>\s*<p>([\s\S]*?)<\/p>/)?.[1];
+      const kontakionTranslation = kontakionBlock.match(/class="taks-explanation-info"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+      hymns.push({ title, churchSlavonic, synodal: translated ? clean(translated[1]) : churchSlavonic,
+        kontakion: kontakion ? { churchSlavonic: clean(kontakion), synodal: clean(kontakionTranslation || kontakion) } : null });
     }
     data[date] = hymns;
   }

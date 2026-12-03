@@ -748,7 +748,9 @@ async function main() {
   console.log(`Готово: ${path.relative(rootDir, outputFile)}`);
 }
 
-main().catch((error) => {
+export { fetchAzbykaMatthewChapters };
+
+if (!process.argv.includes("--library")) main().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });

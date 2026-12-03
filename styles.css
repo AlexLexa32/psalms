@@ -637,6 +637,62 @@ input[type="date"]:focus {
   padding: 20px;
 }
 
+.content-column, .reading-view, .reading-section, .segment-block, .psalm-card, .gospel-card {
+  min-width: 0;
+}
+
+.parallel-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.parallel-aligned-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(18rem, 1fr));
+  min-width: 36rem;
+}
+
+.parallel-cell {
+  padding: 14px;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+
+.parallel-cell:nth-child(odd) { border-right: 1px solid var(--line); }
+.parallel-cell .verse-number { display: block; }
+.parallel-cell .verse-text { font-size: 1.05rem; }
+.parallel-scroll-hint { color: var(--text-soft); font-size: 0.9rem; }
+
+@media (max-width: 700px) {
+  .parallel-scroll {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-muted) transparent;
+  }
+
+  .parallel-aligned-grid {
+    width: 200%;
+    min-width: 36rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .parallel-cell {
+    padding: 16px;
+    line-height: 1.9;
+  }
+
+  .parallel-cell .verse-text,
+  .parallel-cell.church-slavonic .verse-text {
+    font-size: 1.25rem;
+    line-height: 1.9;
+  }
+}
+
 .psalm-title {
   display: flex;
   flex-wrap: wrap;
