@@ -25,7 +25,9 @@
   right: max(16px, env(safe-area-inset-right));
   bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 20;
-  padding: 12px 18px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--accent-strong);
@@ -36,6 +38,7 @@
 }
 
 .back-to-top[hidden] { display: none; }
+.back-to-top.expanded { width: auto; padding: 0 14px; }
 .back-to-top:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
 * {
