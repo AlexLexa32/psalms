@@ -1500,6 +1500,19 @@ function renderGospelAfterSecondSlava() {
   `;
 }
 
+function renderEntryZadostoinik() {
+  const date = getDateStringForTimezone(MOSCOW_TIMEZONE);
+  const monthDay = date.slice(5);
+  if (state.prayerVersion !== "full" || monthDay < "12-04" || monthDay > "12-08") return "";
+  return `<div class="prayer-block">
+    <h3>Задостойник Введения во храм</h3>
+    <div class="${getReadingTextClasses("prayer-text")}">${renderPrayerLines([
+      "А́нгели, вхожде́ние Пречи́стыя зря́ще, удиви́шася, ка́ко Де́ва вни́де во свята́я святы́х.",
+      "Я́ко одушевле́нному Бо́жию киво́ту, да ника́коже ко́снется рука́ скве́рных, устне́ же ве́рных Богоро́дице немо́лчно, глас А́нгела воспева́юще, с ра́достию да вопию́т: и́стинно вы́шши всех еси́, Де́во Чи́стая."
+    ])}</div>
+  </div>`;
+}
+
 function renderAfterKathismaSection(kathismaId) {
   const prayerTextClass = getReadingTextClasses("prayer-text");
 
@@ -1548,6 +1561,7 @@ function renderAfterKathismaSection(kathismaId) {
         </p>
       </div>
       <div class="prayer-flow">
+        ${renderEntryZadostoinik()}
         <div class="prayer-block">
           <h3>Трисвятое по Отче наш</h3>
           <div class="${prayerTextClass}">${renderPrayerLines(DATA.prayers.commonBeginning.slice(3, 9))}</div>
@@ -1620,7 +1634,7 @@ function renderCalendarHymns() {
           <h3>${escapeHtml(hymn.title)}</h3>
           <div class="names-label">Тропарь</div>
           <div class="${getReadingTextClasses("prayer-text")}">${renderPrayerText(getWeekdayHymnText(hymn))}</div>
-          ${hymn.kontakion ? `<div class="names-label">Кондак</div><div class="${getReadingTextClasses("prayer-text")}">${renderPrayerText(getWeekdayHymnText(hymn.kontakion))}</div>` : ""}
+          ${hymn.kontakion && !(state.prayerVersion === "short" && /апостол|пророк/i.test(hymn.title)) ? `<div class="names-label">Кондак</div><div class="${getReadingTextClasses("prayer-text")}">${renderPrayerText(getWeekdayHymnText(hymn.kontakion))}</div>` : ""}
         </div>
       `).join("")}
     </article>
