@@ -1569,6 +1569,24 @@ function renderWeekdayHymnsSection() {
   `;
 }
 
+function renderCalendarHymns() {
+  const date = getDateStringForTimezone(MOSCOW_TIMEZONE);
+  const hymns = window.CALENDAR_HYMNS?.[date] || [];
+  if (!hymns.length) return "";
+  return `
+    <article class="prayer-card">
+      <h3>Тропари праздника и святых дня</h3>
+      ${hymns.map(hymn => `
+        <div class="prayer-block">
+          <h3>${escapeHtml(hymn.title)}</h3>
+          <div class="${getReadingTextClasses("prayer-text")}">${renderPrayerText(getWeekdayHymnText(hymn))}</div>
+        </div>
+      `).join("")}
+      <p class="troparion-source"><a href="https://azbyka.ru/days/${date}#tropari" target="_blank" rel="noreferrer">Тропари дня на Азбуке</a></p>
+    </article>
+  `;
+}
+
 function renderTroparionSection() {
   const troparion = getTroparionData();
 
@@ -1664,7 +1682,7 @@ function renderReading(kathismaNumber) {
             .join("")}
           ${index === kathisma.segments.length - 1 ? renderNativityIrmos() : ""}
           ${renderPrayerCard(segment.prayerType, index + 1)}
-          ${index === 0 ? renderWeekdayHymnsSection() : ""}
+          ${index === 0 ? renderWeekdayHymnsSection() + renderCalendarHymns() : ""}
           ${index === 1 ? renderGospelAfterSecondSlava() : ""}
         </section>
       `
