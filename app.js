@@ -1867,10 +1867,25 @@ function initialize() {
 
 const backToTop = document.getElementById("back-to-top");
 if (backToTop) {
+  let confirmUntil = 0;
+  let confirmTimer;
   const updateBackToTop = () => { backToTop.hidden = window.scrollY < 500; };
   window.addEventListener("scroll", updateBackToTop, { passive: true });
   updateBackToTop();
   backToTop.addEventListener("click", () => {
+    if (Date.now() > confirmUntil) {
+      confirmUntil = Date.now() + 3000;
+      backToTop.textContent = "Ещё раз — наверх";
+      clearTimeout(confirmTimer);
+      confirmTimer = setTimeout(() => {
+        confirmUntil = 0;
+        backToTop.textContent = "↑ Наверх";
+      }, 3000);
+      return;
+    }
+    confirmUntil = 0;
+    clearTimeout(confirmTimer);
+    backToTop.textContent = "↑ Наверх";
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });
     document.querySelector("h1")?.setAttribute("tabindex", "-1");
