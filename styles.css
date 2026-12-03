@@ -20,6 +20,24 @@
   --radius-sm: 12px;
 }
 
+.back-to-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 20;
+  padding: 12px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--accent-strong);
+  color: #fffaf1;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+}
+
+.back-to-top[hidden] { display: none; }
+.back-to-top:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
 * {
   box-sizing: border-box;
 }

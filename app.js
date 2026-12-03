@@ -1865,4 +1865,17 @@ function initialize() {
   render();
 }
 
+const backToTop = document.getElementById("back-to-top");
+if (backToTop) {
+  const updateBackToTop = () => { backToTop.hidden = window.scrollY < 500; };
+  window.addEventListener("scroll", updateBackToTop, { passive: true });
+  updateBackToTop();
+  backToTop.addEventListener("click", () => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });
+    document.querySelector("h1")?.setAttribute("tabindex", "-1");
+    document.querySelector("h1")?.focus({ preventScroll: true });
+  });
+}
+
 initialize();
