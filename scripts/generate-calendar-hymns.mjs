@@ -22,6 +22,8 @@ async function worker() {
     for (const [index, item] of items.entries()) {
       const title = clean(item.match(/class="block_title"[^>]*>([\s\S]*?)<\/h2>/)?.[1] || "");
       if (/^В (понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)/i.test(title)) continue;
+      // Weekday-proper hymns are rendered separately; only keep specific commemorations here.
+      if (/^(?:святым?\\s+)?(?:апостолам|пророкам)$/i.test(title)) continue;
       const movingFeast = /Вход[а-я]* Господ[а-я]* в Иерусалим|Вознесению Господню|Пятидесятниц|Святой Троиц/i.test(title);
       if (!/апостол|пророк/i.test(title) && !movingFeast && !(fixedFeasts.has(date.slice(5)) && index === 0)) continue;
       const troparion = item.match(/>Тропарь<\/span>[\s\S]*?<\/h3>\s*<div>\s*<p>([\s\S]*?)<\/p>/);
