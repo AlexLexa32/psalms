@@ -3,7 +3,7 @@ const DATA = window.PSALTER_APP_DATA;
 const STORAGE_KEYS = {
   translation: "psalter.translation.v2",
   kathisma: "psalter.kathisma",
-  prayerVersion: "psalter.prayerVersion.v2",
+  prayerVersion: "psalter.prayerVersion.v3",
   fontScale: "psalter.fontScale.v1",
   fontWeight: "psalter.fontWeight.v1"
 };
